@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "CursorTalk for macOS",
   description:
-    "A polished release page framework for a macOS system-level product, built with Next.js and ready for Vercel.",
+    "The fastest, most private voice-to-text engine for your Mac. Powered by on-device AI that types exactly where your cursor is.",
 };
 
 export default function RootLayout({

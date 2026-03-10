@@ -1,23 +1,26 @@
-export const highlights = [
+export const specs = [
+  { label: "Platform", value: "macOS 13+ (Ventura & later)" },
   {
-    title: "Native by design",
-    description:
-      "A calm, minimal layout that feels closer to a Mac product page than a startup landing page.",
+    label: "Architecture",
+    value: "Apple Silicon Optimized (M-Series) & Intel",
   },
-  {
-    title: "Focused messaging",
-    description:
-      "One clear story from headline to download, without unnecessary blocks or crowded marketing sections.",
-  },
-  {
-    title: "Ready to ship",
-    description:
-      "Built with Next.js App Router so you can connect the project to Vercel and publish quickly.",
-  },
+  { label: "Privacy", value: "100% Offline / On-Device" },
 ];
 
-export const metrics = [
-  { label: "Platform", value: "macOS 14+" },
-  { label: "Build", value: "Apple Silicon + Intel" },
-  { label: "Deploy", value: "Vercel" },
+export const features = [
+  {
+    kicker: "Global Shortcut",
+    title: "Global presence by design.",
+    body: "Press your custom hotkey and start talking. CursorTalk instantly injects text directly into your active window, whether you are coding in VS Code, writing in Notion, or drafting an email.",
+  },
+  {
+    kicker: "Absolute Privacy",
+    title: "Uncompromising privacy.",
+    body: "Your voice never leaves your machine. No audio is ever uploaded to third-party servers. Everything is processed locally, ensuring your sensitive ideas, code comments, and meeting notes stay strictly yours.",
+  },
+  {
+    kicker: "Sub-300ms Speed",
+    title: "Lightning-fast execution.",
+    body: "Cloud dictation lags and stutters. CursorTalk processes audio in real time with response times under 300ms. It is ready to transcribe the moment you hit the shortcut.",
+  },
 ];

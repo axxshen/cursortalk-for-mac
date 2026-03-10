@@ -1,7 +1,7 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SectionTitle } from "@/components/section-title";
-import { highlights, metrics } from "@/lib/site-content";
+import { features, specs } from "@/lib/site-content";
 
 export default function Home() {
   return (
@@ -9,20 +9,24 @@ export default function Home() {
       <SiteHeader />
 
       <section className="hero">
-        <span className="eyebrow">macOS Product Page</span>
-        <h1>Less website. More product.</h1>
+        <span className="eyebrow">CursorTalk for macOS</span>
+        <h1>Talk. Type. Anywhere.</h1>
         <p className="hero-text">
-          A simpler single-page release layout with the kind of restraint,
-          spacing, and clarity people expect from a premium Mac app.
+          The fastest, most private voice-to-text engine for your Mac. Powered
+          by on-device AI that types exactly where your cursor is. No cloud. No
+          latency.
         </p>
         <div className="hero-actions">
           <a className="primary-button" href="#download">
-            Download
+            Download for macOS
           </a>
-          <a className="secondary-button" href="#overview">
-            Learn more
+          <a className="secondary-button" href="#download">
+            Buy License
           </a>
         </div>
+        <a className="hero-link" href="#overview">
+          Learn more
+        </a>
         <div className="hero-stage">
           <div className="device-frame">
             <div className="device-window">
@@ -32,10 +36,12 @@ export default function Home() {
                 <span className="window-dot green" />
               </div>
               <div className="window-content">
-                <p className="window-label">CursorTalk for macOS</p>
-                <h2>Built for focus, speed, and system-level presence.</h2>
+                <p className="window-label">
+                  Built for absolute focus, zero latency, and system-level
+                  presence.
+                </p>
                 <div className="metric-row">
-                  {metrics.map((item) => (
+                  {specs.map((item) => (
                     <div key={item.label}>
                       <span>{item.label}</span>
                       <strong>{item.value}</strong>
@@ -50,15 +56,19 @@ export default function Home() {
 
       <section className="content-section" id="overview">
         <SectionTitle
-          eyebrow="Overview"
-          title="A clean story on a single page"
-          description="The layout is intentionally lighter, with fewer blocks and more breathing room. It is designed to let the product feel expensive instead of over-explained."
+          eyebrow="Zero cloud."
+          title="Your voice. Your cursor. Zero cloud."
+          description="CursorTalk bypasses the internet entirely. By running an advanced ONNX AI model directly on your Mac, it delivers unmatched dictation accuracy and absolute privacy. It replaces macOS built-in dictation with a tool built for professionals who cannot afford to wait."
         />
+      </section>
+
+      <section className="content-section" id="features">
         <div className="feature-grid">
-          {highlights.map((card) => (
-            <article className="feature-card" key={card.title}>
-              <h3>{card.title}</h3>
-              <p>{card.description}</p>
+          {features.map((feature) => (
+            <article className="feature-card" key={feature.title}>
+              <span className="feature-kicker">{feature.kicker}</span>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
             </article>
           ))}
         </div>
@@ -67,42 +77,44 @@ export default function Home() {
       <section className="content-section">
         <div className="showcase-panel">
           <div className="showcase-copy">
-            <span className="eyebrow">Made for the Mac</span>
-            <h2>Large type. Calm rhythm. One decisive call to action.</h2>
+            <span className="eyebrow">Made for Mac</span>
+            <h2>Engineered for macOS.</h2>
             <p>
-              Instead of stacking too many sections, this version gives the page
-              a more product-first shape. It works well for a launch, beta page,
-              or download page.
+              A calm, native experience that stays completely out of your way
+              until you need it. No distracting floating windows or bloated
+              interfaces. Just a clean, minimal menu bar icon and instant text
+              generation at your fingertips. Built with SwiftUI to feel like a
+              natural extension of your Mac.
             </p>
           </div>
           <div className="showcase-card">
-            <span>Designed for a premium desktop feel</span>
-            <strong>Minimal navigation, simple hierarchy, clean spacing.</strong>
+            <span>Native feel</span>
+            <strong>
+              Clean menu bar presence. Instant capture. Nothing unnecessary.
+            </strong>
           </div>
         </div>
       </section>
 
       <section className="download-section" id="download">
         <div className="download-card">
-          <span className="download-badge">Ready to deploy</span>
-          <h3>Available for macOS.</h3>
+          <span className="download-badge">Launch ready</span>
+          <h3>Ready to type at the speed of thought?</h3>
           <p>
-            Replace this placeholder with your real installer, TestFlight-style
-            beta link, or waitlist action.
+            Download the free trial to experience the speed, or unlock the full
+            local AI capability with a lifetime license key.
           </p>
-          <button className="primary-button full-width" type="button">
-            Download for macOS
-          </button>
-          <div className="compatibility">
-            <div>
-              <span>Recommended</span>
-              <strong>Apple Silicon + Intel</strong>
-            </div>
-            <div>
-              <span>Minimum OS</span>
-              <strong>macOS Sonoma</strong>
-            </div>
+          <div className="download-actions">
+            <button className="primary-button full-width" type="button">
+              Download CursorTalk
+            </button>
+            <button className="secondary-button full-width" type="button">
+              Buy License
+            </button>
           </div>
+          <p className="download-meta">
+            Apple Silicon + Intel • Requires macOS 13+
+          </p>
         </div>
       </section>
 
