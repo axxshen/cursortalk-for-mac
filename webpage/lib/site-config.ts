@@ -1,6 +1,10 @@
 export const siteConfig = {
   productName: "CursorTalk",
-  businessName: process.env.NEXT_PUBLIC_BUSINESS_NAME ?? "CursorTalk",
+  tradingName: process.env.NEXT_PUBLIC_TRADING_NAME ?? "CursorTalk",
+  publicBusinessName:
+    process.env.NEXT_PUBLIC_PUBLIC_BUSINESS_NAME ?? "AXXSHEN Software",
+  businessName: process.env.NEXT_PUBLIC_BUSINESS_NAME ?? "axxshen",
+  githubUrl: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/axxshen",
   supportEmail:
     process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@cursortalk.app",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://cursortalk.app",

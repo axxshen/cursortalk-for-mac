@@ -346,7 +346,7 @@ final class NativeAppModel: ObservableObject {
     onStateChanged?("Finishing", true)
 
     let engine = self.engine
-    recorder.stop(after: recordingTailCaptureDelay) { [weak self] samples in
+    recorder.stop(after: recordingTailCaptureDelay) { [weak self] result in
       guard let self else { return }
 
       self.soundFeedback.play(.stop)
@@ -354,17 +354,31 @@ final class NativeAppModel: ObservableObject {
       self.isFinishingRecording = false
       self.onStateChanged?("Transcribing", false)
 
-      guard !samples.isEmpty else {
-        self.showError("No audio was captured.")
+      let audioURL: URL
+      switch result {
+      case .success(let url):
+        audioURL = url
+      case .failure(let error):
+        self.showError(error.localizedDescription)
         return
       }
 
       self.setStatus("Transcribing")
       DispatchQueue.global(qos: .userInitiated).async { [weak self] in
         guard let self else { return }
-        let result = engine.transcribe(samples: samples, sampleRate: 16000)
-        DispatchQueue.main.async {
-          self.handle(result: result)
+        defer {
+          try? FileManager.default.removeItem(at: audioURL)
+        }
+
+        do {
+          let result = try engine.transcribe(url: audioURL)
+          DispatchQueue.main.async {
+            self.handle(result: result)
+          }
+        } catch {
+          DispatchQueue.main.async {
+            self.showError(error.localizedDescription)
+          }
         }
       }
     }

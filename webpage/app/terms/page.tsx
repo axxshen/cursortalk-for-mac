@@ -12,7 +12,20 @@ export default function TermsPage() {
       updatedLabel="Last updated: March 11, 2026"
     >
       <section className="legal-section">
-        <h2>1. Agreement</h2>
+        <h2>1. Operator information</h2>
+        <p>
+          CursorTalk is the trading name used for this product. It is operated
+          under the public business name {siteConfig.publicBusinessName}. The
+          legal business name operating CursorTalk is {siteConfig.businessName}.
+          Public development information is available on{" "}
+          <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer">
+            GitHub
+          </a>.
+        </p>
+      </section>
+
+      <section className="legal-section">
+        <h2>2. Agreement</h2>
         <p>
           By accessing the CursorTalk website, downloading the app, starting a
           free trial, or purchasing a license, you agree to these terms.
@@ -22,7 +35,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>2. License scope</h2>
+        <h2>3. License scope</h2>
         <p>
           CursorTalk currently offers a {siteConfig.trialDays}-day free trial
           and a one-time {siteConfig.licenseScope.toLowerCase()} license. A
@@ -33,7 +46,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>3. Payments and billing</h2>
+        <h2>4. Payments and billing</h2>
         <p>
           Payments are processed by Paddle, which acts as merchant of record.
           Taxes, local currency conversion, and final totals are shown during
@@ -43,7 +56,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>4. Trial and anti-abuse controls</h2>
+        <h2>5. Trial and anti-abuse controls</h2>
         <p>
           To run the free trial and enforce one-time licensing fairly,
           CursorTalk may store installation identifiers, hardware identifiers,
@@ -54,7 +67,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>5. Acceptable use</h2>
+        <h2>6. Acceptable use</h2>
         <p>
           You may not use CursorTalk to violate applicable law, infringe others&apos;
           rights, reverse engineer the service provisioning flow, or interfere
@@ -63,7 +76,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>6. Availability and changes</h2>
+        <h2>7. Availability and changes</h2>
         <p>
           CursorTalk is provided on an ongoing basis, but features, supported
           languages, trial rules, and license behavior may change over time. We
@@ -73,7 +86,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>7. Refunds</h2>
+        <h2>8. Refunds</h2>
         <p>
           Refunds are handled under the published{" "}
           <Link href="/refunds">refund policy</Link>. If a refund is granted,
@@ -82,7 +95,7 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>8. Warranty and liability</h2>
+        <h2>9. Warranty and liability</h2>
         <p>
           CursorTalk is provided on an “as is” and “as available” basis to the
           maximum extent permitted by law. To that same extent, liability is
@@ -91,9 +104,10 @@ export default function TermsPage() {
       </section>
 
       <section className="legal-section">
-        <h2>9. Contact</h2>
+        <h2>10. Contact</h2>
         <p>
-          For legal notices, billing questions, or support requests, contact{" "}
+          For legal notices, billing questions, or support requests regarding
+          {siteConfig.businessName}, contact{" "}
           <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>.
         </p>
       </section>

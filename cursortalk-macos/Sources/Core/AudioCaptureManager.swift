@@ -11,10 +11,12 @@ final class AudioCaptureManager {
 
   private var audioEngine: AVAudioEngine?
   private var converter: AVAudioConverter?
+  private var recordingFile: AVAudioFile?
+  private var recordingURL: URL?
+  private var recordingError: Error?
   private let converterLock = NSLock()
-  private let lock = NSLock()
+  private let fileLock = NSLock()
   private let stopQueue = DispatchQueue(label: "CursorTalk.AudioCaptureManager.stop")
-  private var samples: [Float] = []
 
   var isRecording = false
 
@@ -32,9 +34,23 @@ final class AudioCaptureManager {
       )
     }
 
+    if let existingURL = recordingURL {
+      Self.removeRecordingFile(at: existingURL)
+    }
+
+    let recordingURL = Self.makeRecordingURL()
+    let recordingFile = try AVAudioFile(
+      forWriting: recordingURL,
+      settings: targetFormat.settings,
+      commonFormat: .pcmFormatFloat32,
+      interleaved: false
+    )
+
     self.converter = converter
     self.audioEngine = engine
-    self.samples = []
+    self.recordingURL = recordingURL
+    self.recordingFile = recordingFile
+    self.recordingError = nil
 
     inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
       self?.consume(buffer: buffer)
@@ -45,25 +61,36 @@ final class AudioCaptureManager {
     isRecording = true
   }
 
-  func stop(after tailCaptureDelay: TimeInterval = 0, completion: @escaping ([Float]) -> Void) {
+  func stop(
+    after tailCaptureDelay: TimeInterval = 0,
+    completion: @escaping (Result<URL, Error>) -> Void
+  ) {
     let delay = max(0, tailCaptureDelay)
     stopQueue.asyncAfter(deadline: .now() + delay) { [weak self] in
       guard let self else {
         DispatchQueue.main.async {
-          completion([])
+          completion(.failure(Self.error("Recording stopped unexpectedly.")))
         }
         return
       }
 
-      let captured = self.stopSynchronously()
+      let result: Result<URL, Error>
+      do {
+        let audioURL = try self.stopSynchronously()
+        result = .success(audioURL)
+      } catch {
+        result = .failure(error)
+      }
       DispatchQueue.main.async {
-        completion(captured)
+        completion(result)
       }
     }
   }
 
-  private func stopSynchronously() -> [Float] {
-    guard isRecording, let engine = audioEngine else { return [] }
+  private func stopSynchronously() throws -> URL {
+    guard isRecording, let engine = audioEngine else {
+      throw Self.error("No recording is in progress.")
+    }
 
     engine.inputNode.removeTap(onBus: 0)
     engine.stop()
@@ -77,12 +104,26 @@ final class AudioCaptureManager {
     converter = nil
     converterLock.unlock()
 
-    lock.lock()
-    let captured = samples
-    samples = []
-    lock.unlock()
+    fileLock.lock()
+    let fileURL = recordingURL
+    let writeError = recordingError
+    recordingFile = nil
+    recordingURL = nil
+    recordingError = nil
+    fileLock.unlock()
 
-    return captured
+    if let writeError {
+      if let fileURL {
+        Self.removeRecordingFile(at: fileURL)
+      }
+      throw writeError
+    }
+
+    guard let fileURL else {
+      throw Self.error("The recording file could not be created.")
+    }
+
+    return fileURL
   }
 
   private func consume(buffer: AVAudioPCMBuffer) {
@@ -115,11 +156,7 @@ final class AudioCaptureManager {
     converterLock.unlock()
     guard error == nil else { return }
     guard status == .haveData || status == .inputRanDry || status == .endOfStream else { return }
-
-    let chunk = converted.array()
-    if chunk.isEmpty { return }
-
-    append(chunk)
+    write(converted)
   }
 
   private func drain(_ converter: AVAudioConverter) {
@@ -135,20 +172,44 @@ final class AudioCaptureManager {
       let status = converter.convert(to: converted, error: &error, withInputFrom: inputBlock)
       guard error == nil else { return }
 
-      let chunk = converted.array()
-      if !chunk.isEmpty {
-        append(chunk)
-      }
+      write(converted)
 
-      if status != .haveData || chunk.isEmpty {
+      if status != .haveData || converted.frameLength == 0 {
         return
       }
     }
   }
 
-  private func append(_ chunk: [Float]) {
-    lock.lock()
-    samples.append(contentsOf: chunk)
-    lock.unlock()
+  private func write(_ buffer: AVAudioPCMBuffer) {
+    guard buffer.frameLength > 0 else { return }
+
+    fileLock.lock()
+    defer { fileLock.unlock() }
+
+    guard recordingError == nil, let recordingFile else { return }
+
+    do {
+      try recordingFile.write(from: buffer)
+    } catch {
+      recordingError = error
+    }
+  }
+
+  private static func makeRecordingURL() -> URL {
+    FileManager.default.temporaryDirectory
+      .appendingPathComponent("CursorTalk-\(UUID().uuidString)")
+      .appendingPathExtension("caf")
+  }
+
+  private static func removeRecordingFile(at url: URL) {
+    try? FileManager.default.removeItem(at: url)
+  }
+
+  private static func error(_ description: String) -> NSError {
+    NSError(
+      domain: "CursorTalkNativePoc",
+      code: 11,
+      userInfo: [NSLocalizedDescriptionKey: description]
+    )
   }
 }
