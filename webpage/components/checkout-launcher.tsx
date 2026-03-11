@@ -12,6 +12,15 @@ declare global {
       Environment?: {
         set: (environment: string) => void;
       };
+      Checkout?: {
+        open: (options: {
+          transactionId: string;
+          settings?: {
+            displayMode?: string;
+            theme?: string;
+          };
+        }) => void;
+      };
       Initialize: (options: {
         token: string;
         checkout?: {
@@ -74,6 +83,7 @@ export function CheckoutLauncher() {
     [searchParams],
   );
   const initializedRef = useRef(false);
+  const openedTransactionRef = useRef<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
   const [status, setStatus] = useState("Preparing secure checkout…");
   const [detail, setDetail] = useState(
@@ -96,21 +106,23 @@ export function CheckoutLauncher() {
 
       try {
         await loadPaddleJs();
-        if (cancelled || initializedRef.current) {
+        if (cancelled) {
           return;
         }
 
-        window.Paddle?.Environment?.set(paddleEnvironment);
-        window.Paddle?.Initialize({
-          token: paddleClientToken,
-          checkout: {
-            settings: {
-              displayMode: "overlay",
-              theme: "light",
+        if (!initializedRef.current) {
+          window.Paddle?.Environment?.set(paddleEnvironment);
+          window.Paddle?.Initialize({
+            token: paddleClientToken,
+            checkout: {
+              settings: {
+                displayMode: "overlay",
+                theme: "light",
+              },
             },
-          },
-        });
-        initializedRef.current = true;
+          });
+          initializedRef.current = true;
+        }
 
         if (!transactionId) {
           setStatus("Secure checkout page is ready.");
@@ -118,6 +130,17 @@ export function CheckoutLauncher() {
             "Use this URL as the approved Paddle payment page. Paddle will append a transaction ID automatically when it sends buyers here.",
           );
           return;
+        }
+
+        if (openedTransactionRef.current !== transactionId) {
+          window.Paddle?.Checkout?.open({
+            transactionId,
+            settings: {
+              displayMode: "overlay",
+              theme: "light",
+            },
+          });
+          openedTransactionRef.current = transactionId;
         }
 
         setStatus("Secure checkout launched.");
