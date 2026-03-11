@@ -23,16 +23,33 @@ jobs:
       - name: Build DMG
         run: bash cursortalk-macos/build-dmg.sh
 
+      - name: Detect release channel
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ "$TAG_NAME" == *"-alpha"* || "$TAG_NAME" == *"-beta"* || "$TAG_NAME" == *"-rc"* ]]; then
+            echo "IS_PRERELEASE=true" >> "$GITHUB_ENV"
+          else
+            echo "IS_PRERELEASE=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ github.ref_name }}
+          IS_PRERELEASE: ${{ env.IS_PRERELEASE }}
         run: |
+          extra_args=()
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            extra_args+=(--prerelease --latest=false)
+          fi
+
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" cursortalk-macos/dist/CursorTalk.dmg --clobber
           else
             gh release create "$TAG_NAME" \
               cursortalk-macos/dist/CursorTalk.dmg \
               --title "$TAG_NAME" \
-              --generate-notes
+              --generate-notes \
+              "${extra_args[@]}"
           fi

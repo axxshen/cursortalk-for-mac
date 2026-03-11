@@ -41,6 +41,14 @@ Git tag 可以理解成“给某个版本打一个正式标签”。
 
 不要直接打 `0.2.0`，统一带 `v` 前缀，后面做 CI/CD 和版本检查会更清晰。
 
+如果你要发测试版，推荐这样打：
+
+- `v0.2.0-alpha.1`
+- `v0.2.0-beta.1`
+- `v0.2.0-rc.1`
+
+当前 workflow 会把带有 `-alpha`、`-beta`、`-rc` 的 tag 自动当成 GitHub `pre-release`。
+
 ## 推荐发版流程
 
 建议按照这个顺序来：
@@ -140,6 +148,7 @@ git push origin :refs/tags/v0.2.0
 - 自动构建 macOS `.dmg`
 - 自动创建同名 GitHub Release
 - 自动上传 `cursortalk-macos/dist/CursorTalk.dmg`
+- 如果 tag 包含 `-alpha`、`-beta`、`-rc`，自动标记为 `pre-release`
 
 对应 workflow 文件是：
 
@@ -154,6 +163,13 @@ git push origin :refs/tags/v0.2.0
 - 普通 push 只是开发过程
 - tag 才代表一个明确的版本节点
 - 给用户下载的安装包应该只来自正式 tag
+
+同时：
+
+- `v0.2.0` 这类 tag 会生成正式 release
+- `v0.2.0-beta.1` 这类 tag 会生成 pre-release
+
+这样正式版和测试版就不会混在一起。
 
 ## 后续“检查更新”怎么用到 GitHub Releases
 
