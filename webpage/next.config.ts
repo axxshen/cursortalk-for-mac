@@ -7,6 +7,10 @@ const configDirectory = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
+  output: "export",
+  images: {
+    unoptimized: true,
+  },
   turbopack: {
     root: configDirectory,
   },
