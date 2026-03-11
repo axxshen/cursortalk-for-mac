@@ -34,6 +34,14 @@ jobs:
             exit 1
           fi
 
+      - name: Restore vendored sherpa-onnx
+        run: |
+          if [[ ! -d cursortalk-macos/vendor/sherpa-onnx ]]; then
+            mkdir -p cursortalk-macos/vendor
+            git clone https://github.com/k2-fsa/sherpa-onnx cursortalk-macos/vendor/sherpa-onnx
+            git -C cursortalk-macos/vendor/sherpa-onnx checkout 33554f74
+          fi
+
       - name: Build DMG
         run: bash cursortalk-macos/build-dmg.sh
 
