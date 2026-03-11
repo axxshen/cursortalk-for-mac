@@ -10,7 +10,8 @@ INSTALL_LIB_DIR="$BUILD_DIR/install/lib"
 SWIFT_EXAMPLES_DIR="$SHERPA_DIR/swift-api-examples"
 OUTPUT="$SCRIPT_DIR/cursortalk-cli"
 LOCAL_BUILD_DIR="$SCRIPT_DIR/.build"
-CLANG_CACHE_DIR="$LOCAL_BUILD_DIR/clang-module-cache"
+SCRIPT_HASH="$(printf '%s' "$SCRIPT_DIR" | shasum -a 256 | cut -c1-12)"
+CLANG_CACHE_DIR="$LOCAL_BUILD_DIR/clang-module-cache-$SCRIPT_HASH"
 
 mkdir -p "$CLANG_CACHE_DIR"
 
