@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CursorTalk Checkout</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: canvas;
+        color: canvastext;
+      }
+
+      main {
+        width: min(560px, calc(100vw - 32px));
+        padding: 32px;
+        border-radius: 24px;
+        background: color-mix(in srgb, canvas 88%, gray 12%);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+      }
+
+      p {
+        margin: 0 0 12px;
+        line-height: 1.5;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      code {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: color-mix(in srgb, canvas 80%, gray 20%);
+      }
+
+      .license-box {
+        display: none;
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 16px;
+        background: color-mix(in srgb, canvas 84%, #0a84ff 16%);
+      }
+
+      .license-box.visible {
+        display: block;
+      }
+
+      .license-key {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 600;
+        background: #0a84ff;
+        color: white;
+        cursor: pointer;
+      }
+    </style>
+    <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+    <script src="./paddle-config.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>CursorTalk Checkout</h1>
+      <div class="stack">
+        <p id="status">Preparing secure checkout…</p>
+        <p id="detail">If nothing opens, try again from CursorTalk.</p>
+      </div>
+      <div id="license-box" class="license-box">
+        <p>Your license key is ready:</p>
+        <p id="license-key" class="license-key"></p>
+        <button id="copy-license" type="button">Copy key</button>
+        <p style="margin-top: 12px;">Return to CursorTalk. If it does not unlock automatically, paste this key and click Refresh access.</p>
+      </div>
+    </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const transactionId = params.get("_ptxn") || params.get("transaction_id");
+      const status = document.getElementById("status");
+      const detail = document.getElementById("detail");
+      const licenseBox = document.getElementById("license-box");
+      const licenseKey = document.getElementById("license-key");
+      const copyButton = document.getElementById("copy-license");
+      const apiBaseUrl = window.CURSORTALK_LICENSING_API_BASE_URL || "";
+
+      let pollTimer = null;
+
+      async function lookupLicense() {
+        if (!transactionId || !apiBaseUrl) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${apiBaseUrl.replace(/\/$/, "")}/license-lookup`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ transaction_id: transactionId }),
+          });
+          const payload = await response.json();
+          if (!payload.ok) {
+            return;
+          }
+          if (!payload.ready) {
+            status.textContent = "Payment received. Waiting for CursorTalk to generate your license key…";
+            detail.textContent = "This can take a few seconds.";
+            return;
+          }
+
+          licenseKey.textContent = payload.license_key;
+          licenseBox.classList.add("visible");
+          status.textContent = "Payment complete. Your license key is ready.";
+          detail.textContent = "Return to CursorTalk to finish unlocking this Mac.";
+          if (pollTimer) {
+            window.clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        } catch (error) {
+          status.textContent = "Could not check license status yet.";
+          detail.textContent = "Please wait a moment and try again.";
+        }
+      }
+
+      copyButton.addEventListener("click", async () => {
+        const value = licenseKey.textContent.trim();
+        if (!value) {
+          return;
+        }
+        await navigator.clipboard.writeText(value);
+        copyButton.textContent = "Copied";
+        window.setTimeout(() => {
+          copyButton.textContent = "Copy key";
+        }, 2000);
+      });
+
+      const paddleClientToken = window.CURSORTALK_PADDLE_CLIENT_TOKEN;
+
+      if (!paddleClientToken || paddleClientToken.includes("ReplaceWith")) {
+        status.textContent = "This checkout page is not configured yet.";
+      } else if (!apiBaseUrl) {
+        status.textContent = "This checkout page is missing its unlock service URL.";
+      } else if (!transactionId) {
+        status.textContent = "Missing Paddle transaction ID in the URL.";
+      } else {
+        Paddle.Environment.set("sandbox");
+        Paddle.Initialize({
+          token: paddleClientToken,
+        });
+        Paddle.Checkout.open({
+          transactionId,
+          settings: {
+            displayMode: "overlay",
+            theme: "auto",
+          },
+        });
+        status.textContent = "Checkout opened. Finish payment and this page will fetch your license key automatically.";
+        detail.textContent = "After payment, return to CursorTalk to unlock this Mac.";
+        pollTimer = window.setInterval(lookupLicense, 2500);
+        lookupLicense();
+      }
+    </script>
+  </body>
+</html>

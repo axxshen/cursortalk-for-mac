@@ -1,0 +1,10 @@
+.build/
+.build-old/
+dist/
+cursortalk-cli
+sample.aiff
+Resources/Model/
+vendor/
+commerce/supabase/.temp/
+commerce/supabase/.env.local
+commerce/web/paddle-config.js
