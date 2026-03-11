@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SectionTitle } from "@/components/section-title";
@@ -23,12 +25,12 @@ export default function Home() {
           are working.
         </p>
         <div className="hero-actions">
-          <a className="primary-button" href="#pricing">
-            Download for macOS
-          </a>
-          <a className="secondary-button" href="#pricing">
-            Buy License
-          </a>
+          <Link className="primary-button" href="/pricing">
+            View Pricing
+          </Link>
+          <Link className="secondary-button" href="/checkout">
+            Secure Checkout
+          </Link>
         </div>
         <a className="hero-link" href="#overview">
           Learn more
@@ -162,15 +164,19 @@ export default function Home() {
             flow. Buy once, activate this Mac, and keep dictation local.
           </p>
           <div className="download-actions">
-            <a className="primary-button full-width" href="#">
-              Download CursorTalk
-            </a>
-            <a className="secondary-button full-width" href="#">
-              Buy License
-            </a>
+            <Link className="primary-button full-width" href="/pricing">
+              Review Pricing
+            </Link>
+            <Link className="secondary-button full-width" href="/checkout">
+              Open Secure Checkout
+            </Link>
           </div>
           <p className="download-meta">
             Single-Mac license • Local model • Trial available
+          </p>
+          <p className="download-legal">
+            Terms, privacy, and refund details are published for purchase
+            review.
           </p>
         </div>
       </section>

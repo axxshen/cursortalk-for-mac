@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export function SiteHeader() {
   return (
     <header className="site-header">
-      <a className="brand" href="#top" aria-label="CursorTalk home">
+      <Link className="brand" href="/" aria-label="CursorTalk home">
         <Image
           src="/cursortalk-icon.png"
           alt="CursorTalk icon"
@@ -13,14 +14,17 @@ export function SiteHeader() {
           priority
         />
         <strong>CursorTalk</strong>
-      </a>
+      </Link>
       <div className="header-actions">
-        <a className="header-link" href="#pricing">
-          Buy License
-        </a>
-        <a className="header-cta" href="#launch">
-          Download
-        </a>
+        <Link className="header-link" href="/pricing">
+          Pricing
+        </Link>
+        <Link className="header-link" href="/terms">
+          Terms
+        </Link>
+        <Link className="header-cta" href="/checkout">
+          Checkout
+        </Link>
       </div>
     </header>
   );

@@ -51,10 +51,12 @@ final class NativeAppModel: ObservableObject {
   private let inserter = TextInserter()
   private let soundFeedback = SoundFeedback()
   private let licenseManager = LicenseManager()
+  private let recordingTailCaptureDelay: TimeInterval = 0.18
   private var hotkeyManager: HotkeyManager?
   private var permissionRefreshTimer: Timer?
   private var didAutoRequestMicrophone = false
   private var hasShownFirstLaunchPrompt = false
+  private var isFinishingRecording = false
   private let onboardingDefaultsKey = "CursorTalkNativeOnboardingDismissed"
   private var accessState = LicenseAccessState(
     status: "trial",
@@ -133,6 +135,8 @@ final class NativeAppModel: ObservableObject {
   }
 
   func toggleRecording() {
+    guard !isFinishingRecording else { return }
+
     if recorder.isRecording {
       finishRecording()
     } else {
@@ -277,6 +281,8 @@ final class NativeAppModel: ObservableObject {
   }
 
   private func startRecording() {
+    guard !isFinishingRecording else { return }
+
     let access = licenseManager.currentAccessState()
     applyAccessState(access)
 
@@ -331,23 +337,35 @@ final class NativeAppModel: ObservableObject {
   }
 
   private func finishRecording() {
-    let samples = recorder.stop()
-    soundFeedback.play(.stop)
-    isRecording = false
-    onStateChanged?("Transcribing", false)
+    guard !isFinishingRecording else { return }
 
-    guard !samples.isEmpty else {
-      showError("No audio was captured.")
-      return
-    }
+    isFinishingRecording = true
+    homeTitle = "Finishing"
+    homeSubtitle = "Capturing the last bit of speech before transcribing."
+    setStatus("Finishing")
+    onStateChanged?("Finishing", true)
 
-    setStatus("Transcribing")
     let engine = self.engine
-    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+    recorder.stop(after: recordingTailCaptureDelay) { [weak self] samples in
       guard let self else { return }
-      let result = engine.transcribe(samples: samples, sampleRate: 16000)
-      DispatchQueue.main.async {
-        self.handle(result: result)
+
+      self.soundFeedback.play(.stop)
+      self.isRecording = false
+      self.isFinishingRecording = false
+      self.onStateChanged?("Transcribing", false)
+
+      guard !samples.isEmpty else {
+        self.showError("No audio was captured.")
+        return
+      }
+
+      self.setStatus("Transcribing")
+      DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        guard let self else { return }
+        let result = engine.transcribe(samples: samples, sampleRate: 16000)
+        DispatchQueue.main.async {
+          self.handle(result: result)
+        }
       }
     }
   }
@@ -435,7 +453,10 @@ final class NativeAppModel: ObservableObject {
       shortcutHint = "Current shortcut: \(currentHotkey.display)"
     }
 
-    if recorder.isRecording {
+    if isFinishingRecording {
+      homeTitle = "Finishing"
+      homeSubtitle = "Capturing the last bit of speech before transcribing."
+    } else if recorder.isRecording {
       homeTitle = "Recording"
       homeSubtitle = "Press \(currentHotkey.display) again to stop and insert the final text."
     } else if !accessState.canTranscribe {
