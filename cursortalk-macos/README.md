@@ -18,7 +18,7 @@ and the commerce pieces used by the Swift client.
 ## Quick start
 
 ```bash
-cd /Users/aoshen/Documents/01_Projects/axxshen/better-dictation/cursortalk-macos
+cd /Users/aoshen/Documents/01_Projects/axxshen/cursortalk/cursortalk-macos
 bash run.sh
 ```
 
