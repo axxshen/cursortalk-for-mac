@@ -353,6 +353,101 @@ a {
   border-radius: var(--radius-xl);
 }
 
+.language-panel {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 24px;
+  padding: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.language-copy h2 {
+  margin: 10px 0 12px;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.language-copy p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.language-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-content: flex-start;
+}
+
+.language-chip,
+.requirement-card {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  box-shadow: var(--shadow);
+}
+
+.language-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.workflow-grid,
+.requirements-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.workflow-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.requirements-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.workflow-card {
+  padding: 30px 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.workflow-step {
+  display: inline-flex;
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.workflow-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.24rem;
+  letter-spacing: -0.03em;
+}
+
+.workflow-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.requirement-card {
+  padding: 22px 20px;
+  border-radius: 22px;
+  font-weight: 600;
+}
+
 .download-card {
   max-width: 640px;
   margin: 0 auto;
@@ -407,6 +502,26 @@ a {
   font-size: 0.95rem;
 }
 
+.launch-card code,
+.launch-steps code {
+  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, monospace;
+}
+
+.launch-steps {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.launch-steps code {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+  text-align: left;
+}
+
 .full-width {
   width: 100%;
 }
@@ -432,7 +547,10 @@ a {
 @media (max-width: 1080px) {
   .feature-grid,
   .showcase-panel,
-  .metric-row {
+  .metric-row,
+  .language-panel,
+  .workflow-grid,
+  .requirements-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleExecutable</key>
+  <string>CursorTalk</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.aoshen.cursortalk.native</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon.png</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>CursorTalk</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>CURSORTALKLicensingAPIBaseURL</key>
+  <string>https://hnldcnlatkhlkwurvxqh.supabase.co/functions/v1</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>CursorTalk needs microphone access so it can capture your voice and turn it into text.</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+</dict>
+</plist>

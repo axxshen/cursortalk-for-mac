@@ -15,10 +15,10 @@ export function SiteHeader() {
         <strong>CursorTalk</strong>
       </a>
       <div className="header-actions">
-        <a className="header-link" href="#download">
+        <a className="header-link" href="#pricing">
           Buy License
         </a>
-        <a className="header-cta" href="#download">
+        <a className="header-cta" href="#launch">
           Download
         </a>
       </div>

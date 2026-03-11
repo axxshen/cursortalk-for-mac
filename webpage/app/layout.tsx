@@ -4,7 +4,12 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "CursorTalk for macOS",
   description:
-    "The fastest, most private voice-to-text engine for your Mac. Powered by on-device AI that types exactly where your cursor is.",
+    "A native menu bar dictation app for macOS. CursorTalk runs fully on-device, supports multilingual dictation, and inserts text where your cursor already is.",
+  icons: {
+    icon: "/cursortalk-icon.png",
+    apple: "/cursortalk-icon.png",
+    shortcut: "/cursortalk-icon.png",
+  },
 };
 
 export default function RootLayout({

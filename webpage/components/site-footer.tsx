@@ -1,9 +1,9 @@
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <p className="footer-brand">Talk. Type. Anywhere.</p>
+      <p className="footer-brand">CursorTalk for macOS</p>
       <p className="footer-copy">
-        100% Offline • On-Device AI • Built for macOS
+        Native menu bar dictation • 100% offline • SenseVoice on-device
       </p>
     </footer>
   );
