@@ -53,13 +53,25 @@ Git tag 可以理解成“给某个版本打一个正式标签”。
 
 建议按照这个顺序来：
 
-1. 完成准备发布的代码改动
+1. 完成准备发布的代码改动，并先合并到 `main`
 2. 更新 `cursortalk-macos/Info.plist` 里的版本号
 3. 提交版本号修改
-4. 推送到 `main`
-5. 创建对应版本的 Git tag
-6. 把 tag 推到 GitHub
-7. 由 GitHub Actions 自动构建 `.dmg` 并上传到 GitHub Releases
+4. 切到 `main`，确认当前提交就是要发布的版本
+5. 推送到 `main`
+6. 创建对应版本的 Git tag
+7. 把 tag 推到 GitHub
+8. 由 GitHub Actions 自动构建 `.dmg` 并上传到 GitHub Releases
+
+这里有一个重要规则：
+
+- 正式版 tag 必须从 `main` 打
+- beta / alpha / rc 也统一从 `main` 打
+
+不要从 `dev` 直接打 release tag。
+
+当前 workflow 已经做了保护：
+
+- 如果 tag 指向的提交不在 `origin/main` 上，发布会直接失败
 
 ## Git Tag 的实际操作
 
@@ -83,25 +95,48 @@ git add cursortalk-macos/Info.plist
 git commit -m "release: v0.2.0"
 ```
 
-### 3. 推送分支
+### 3. 切到 `main` 并同步远端
+
+```bash
+git checkout main
+git pull origin main
+```
+
+### 4. 推送分支
 
 ```bash
 git push origin main
 ```
 
-### 4. 在本地创建 tag
+### 5. 在本地创建 tag
 
 ```bash
 git tag v0.2.0
 ```
 
-### 5. 把 tag 推到 GitHub
+### 6. 把 tag 推到 GitHub
 
 ```bash
 git push origin v0.2.0
 ```
 
 这一步 `git push origin v0.2.0`，就是当前 GitHub Actions workflow 的触发点。
+
+## 正式规则
+
+发版时统一遵循下面的规则：
+
+- 开发可以在 `dev`
+- 准备发版时，先把要发的内容合并到 `main`
+- release tag 只能从 `main` 当前确认过的提交打出
+- 不要从 `dev`、临时分支或本地未同步提交上直接打 tag
+
+这条规则同时适用于：
+
+- 正式版
+- alpha
+- beta
+- rc
 
 ## 怎么查看 tag
 
@@ -145,6 +180,7 @@ git push origin :refs/tags/v0.2.0
 当前仓库里的自动发布逻辑是：
 
 - 监听 tag push，匹配 `v*`
+- 校验 tag 指向的提交是否属于 `origin/main`
 - 自动构建 macOS `.dmg`
 - 自动创建同名 GitHub Release
 - 自动上传 `cursortalk-macos/dist/CursorTalk.dmg`
