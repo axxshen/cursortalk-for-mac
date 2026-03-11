@@ -1,0 +1,38 @@
+name: Release macOS App
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build DMG
+        run: bash cursortalk-macos/build-dmg.sh
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" cursortalk-macos/dist/CursorTalk.dmg --clobber
+          else
+            gh release create "$TAG_NAME" \
+              cursortalk-macos/dist/CursorTalk.dmg \
+              --title "$TAG_NAME" \
+              --generate-notes
+          fi

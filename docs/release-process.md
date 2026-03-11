@@ -93,7 +93,7 @@ git tag v0.2.0
 git push origin v0.2.0
 ```
 
-这一步 `git push origin v0.2.0`，就是后面 GitHub Actions 应该监听的触发点。
+这一步 `git push origin v0.2.0`，就是当前 GitHub Actions workflow 的触发点。
 
 ## 怎么查看 tag
 
@@ -134,14 +134,14 @@ git push origin :refs/tags/v0.2.0
 
 ## GitHub Releases 这部分怎么接
 
-推荐的 CI/CD 逻辑是：
+当前仓库里的自动发布逻辑是：
 
 - 监听 tag push，匹配 `v*`
 - 自动构建 macOS `.dmg`
 - 自动创建同名 GitHub Release
 - 自动上传 `cursortalk-macos/dist/CursorTalk.dmg`
 
-后续 workflow 文件建议放在：
+对应 workflow 文件是：
 
 - `.github/workflows/release-macos.yml`
 
@@ -177,7 +177,7 @@ git push origin :refs/tags/v0.2.0
 
 ## 在 CI/CD 还没接好之前，怎么先手动发版
 
-如果 GitHub Actions 还没加，你也可以先手动发版。
+如果 GitHub Actions 因为 runner、构建环境或权限问题没有正常跑通，你也可以先手动发版。
 
 ### 1. 先在本地构建安装包
 
