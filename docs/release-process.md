@@ -19,6 +19,19 @@
 
 当前仓库不再依赖 GitHub Actions 远端构建 DMG。
 
+## 默认约定
+
+从现在开始，这个仓库的发版默认按下面这套方式执行：
+
+- 开发在 `dev`
+- 准备发布时先合并到 `main`
+- 只从 `main` 发 release
+- 只在本地构建 `.dmg`
+- 只在本地上传 GitHub Release
+- 默认使用 `cursortalk-macos/release-local.sh`
+
+除非后面明确重新设计发版系统，否则都按这套流程执行。
+
 ## 版本号在哪里
 
 原生 macOS 应用的版本信息定义在：
@@ -73,6 +86,20 @@ Git tag 可以理解成“给某个版本打一个正式标签”。
 - beta / alpha / rc 也统一从 `main` 打
 
 不要从 `dev` 直接打 release tag。
+
+## 以后固定怎么做
+
+以后每次发布，统一按这个顺序：
+
+1. 在 `dev` 完成开发
+2. 把 `dev` 合并到 `main`
+3. 切到 `main` 并同步远端
+4. 修改 `cursortalk-macos/Info.plist` 里的版本号
+5. 提交并推送 `main`
+6. 在本地执行 `cursortalk-macos/release-local.sh`
+7. 让脚本完成本地构建、打 tag、推 tag、上传 release
+
+这就是后续默认流程。
 
 ## Git Tag 的实际操作
 
@@ -134,6 +161,7 @@ bash cursortalk-macos/release-local.sh v0.2.0-beta.3
 - release tag 只能从 `main` 当前确认过的提交打出
 - 不要从 `dev`、临时分支或本地未同步提交上直接打 tag
 - 构建和上传 release 都在本地完成
+- 发版优先走 `cursortalk-macos/release-local.sh`
 
 这条规则同时适用于：
 

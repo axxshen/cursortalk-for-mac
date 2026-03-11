@@ -24,6 +24,8 @@
 - 面向用户的版本号在 `cursortalk-macos/Info.plist`
 - release tag 统一使用 `vX.Y.Z`
 - 发版产物默认是 `.dmg`
+- 发版统一从 `main` 执行
+- 发版统一使用本地脚本 `cursortalk-macos/release-local.sh`
 
 ## 文档更新约定
 
