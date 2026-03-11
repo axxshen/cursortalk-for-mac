@@ -23,7 +23,7 @@ TOKENS_FILE="$MODEL_DIR/tokens.txt"
 SAMPLE_FILE="$SCRIPT_DIR/sample.aiff"
 APP_BIN="$MACOS_DIR/CursorTalk"
 ICONSET_DIR="$SCRIPT_DIR/Resources/AppIcon.iconset"
-MENU_BAR_ICON_SOURCE="$ICONSET_DIR/icon_16x16@2x.png"
+MENU_BAR_ICON_SOURCE="$ICONSET_DIR/menubar.png"
 MENU_BAR_ICON_DEST="$RESOURCES_DIR/MenuBarIcon.png"
 APP_ICON_SOURCE="$ICONSET_DIR/icon_512x512@2x.png"
 SOURCE_FILES=(
@@ -71,7 +71,9 @@ cp "$MODEL_FILE" "$RESOURCES_DIR/model.int8.onnx"
 cp "$TOKENS_FILE" "$RESOURCES_DIR/tokens.txt"
 cp "$SAMPLE_FILE" "$RESOURCES_DIR/sample.aiff"
 if [[ -d "$ICONSET_DIR" ]]; then
-  cp "$MENU_BAR_ICON_SOURCE" "$MENU_BAR_ICON_DEST"
+  if [[ -f "$MENU_BAR_ICON_SOURCE" ]]; then
+    cp "$MENU_BAR_ICON_SOURCE" "$MENU_BAR_ICON_DEST"
+  fi
   cp "$APP_ICON_SOURCE" "$RESOURCES_DIR/AppIcon.png"
 fi
 
