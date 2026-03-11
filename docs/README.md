@@ -24,3 +24,5 @@
 - 版本号和 Git tag 怎么管理
 - GitHub Releases 怎么作为更新分发位置使用
 - 这个仓库的文档和协作约定
+
+当前发版标准以 [发布流程](./release-process.md) 为准。
