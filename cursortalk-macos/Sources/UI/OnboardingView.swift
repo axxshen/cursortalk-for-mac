@@ -25,9 +25,9 @@ struct OnboardingView: View {
           done: true
         )
         onboardingCard(
-          title: "3. Access",
-          body: "Try the free trial or activate your license when you are ready to unlock this Mac.",
-          done: model.accessBadgeTitle == "Licensed" || model.accessBadgeTitle == "Trial"
+          title: "3. Ready",
+          body: "CursorTalk is currently fully unlocked during the free beta. Once permissions are granted, you can start dictation immediately.",
+          done: model.isReadyToDictate
         )
       }
 

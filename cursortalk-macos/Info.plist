@@ -20,8 +20,6 @@
   <string>0.2.0</string>
   <key>CFBundleVersion</key>
   <string>2</string>
-  <key>CURSORTALKLicensingAPIBaseURL</key>
-  <string>https://hnldcnlatkhlkwurvxqh.supabase.co/functions/v1</string>
   <key>LSMinimumSystemVersion</key>
   <string>13.0</string>
   <key>NSMicrophoneUsageDescription</key>

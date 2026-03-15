@@ -86,6 +86,8 @@ final class NativePocAppDelegate: NSObject, NSApplicationDelegate {
     mainMenu.addItem(appItem)
 
     let appMenu = NSMenu()
+    appMenu.addItem(withTitle: "About CursorTalk", action: #selector(showAboutPanel), keyEquivalent: "").target = self
+    appMenu.addItem(.separator())
     appMenu.addItem(withTitle: "Open CursorTalk", action: #selector(openMainWindowMenu), keyEquivalent: ",").target = self
     appMenu.addItem(.separator())
     appMenu.addItem(withTitle: "Quit CursorTalk", action: #selector(quitApp), keyEquivalent: "q").target = self
@@ -96,6 +98,26 @@ final class NativePocAppDelegate: NSObject, NSApplicationDelegate {
 
   @objc private func openMainWindowMenu() {
     openMainWindow()
+  }
+
+  @objc private func showAboutPanel() {
+    let shortVersion =
+      Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
+    let build =
+      Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+    let alert = NSAlert()
+    alert.messageText = "About CursorTalk"
+    alert.informativeText = """
+    Version \(shortVersion) (\(build))
+
+    CursorTalk is dual-licensed under AGPL-3.0-or-later for open-source use.
+    Separate commercial licenses are available for proprietary use.
+
+    Source: https://github.com/axxshen/cursortalk
+    Commercial licensing: support@cursortalk.app
+    """
+    alert.addButton(withTitle: "OK")
+    alert.runModal()
   }
 
   @objc private func quitApp() {
