@@ -12,8 +12,6 @@
 
 - 原生 macOS 应用说明：
   [`../cursortalk-macos/README.md`](../cursortalk-macos/README.md)
-- Supabase 授权集成说明：
-  [`../cursortalk-macos/SUPABASE_INTEGRATION.md`](../cursortalk-macos/SUPABASE_INTEGRATION.md)
 - 版本变更记录：
   [`../CHANGELOG.md`](../CHANGELOG.md)
 
