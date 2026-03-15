@@ -1,7 +1,7 @@
 # CursorTalk macOS
 
-This folder contains the native macOS CursorTalk app and its local model
-assets.
+This folder contains the native macOS CursorTalk app, its local model assets,
+and the commerce pieces used by the Swift client.
 
 ## What it does
 
@@ -49,6 +49,8 @@ For the CLI tool, use a short mono WAV if possible.
 - `run.sh`: convenience wrapper to build and run
 - `build-app.sh`: builds the `.app`
 - `build-dmg.sh`: builds the `.dmg`
+- `commerce/supabase`: Supabase functions, schema, and local env examples
+- `commerce/web`: hosted checkout page assets
 
 ## Output
 

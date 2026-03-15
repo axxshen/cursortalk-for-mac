@@ -73,11 +73,13 @@ struct NativeRootView: View {
   private var headerSubtitle: String {
     switch model.selectedTab {
     case .home:
-      return "CursorTalk stays in the menu bar, works fully offline, and is currently unlocked for everyone during the free beta."
+      return "CursorTalk stays in the menu bar and lets you start dictation from anywhere."
     case .shortcut:
       return "Choose the shortcut you want to use globally across macOS."
     case .permissions:
       return "Grant system permissions once so CursorTalk can listen and type into other apps."
+    case .licensing:
+      return "Manage your free trial, activate a license, and restore access on this Mac."
     }
   }
 
@@ -90,6 +92,8 @@ struct NativeRootView: View {
       shortcutView
     case .permissions:
       permissionsView
+    case .licensing:
+      licensingView
     }
   }
 
@@ -110,7 +114,7 @@ struct NativeRootView: View {
             Text("Menu bar app")
           }
           LabeledContent("Access") {
-            Text(model.accessTitle)
+            Text(model.licensingTitle)
               .foregroundStyle(.secondary)
           }
           LabeledContent("Ready for Dictation") {
@@ -118,32 +122,10 @@ struct NativeRootView: View {
           }
         }
 
-      Section("How it works") {
-        Text("Press \(model.currentHotkey.display) to start dictation. Press it again to stop and insert the final text into the currently focused app.")
-        Text("The current build is fully unlocked during the free beta. There is no purchase or activation step.")
-          .foregroundStyle(.secondary)
-        Text("After setup is complete, you can close this window and keep using CursorTalk from the menu bar.")
-          .foregroundStyle(.secondary)
-      }
-
-        Section("About & Legal") {
-          LabeledContent("Version") {
-            Text(model.versionDescription)
-              .foregroundStyle(.secondary)
-          }
-          LabeledContent("License") {
-            Text("AGPL-3.0-or-later")
-              .foregroundStyle(.secondary)
-          }
-          Text(model.aboutSummary)
+        Section("How it works") {
+          Text("Press \(model.currentHotkey.display) to start dictation. Press it again to stop and insert the final text into the currently focused app.")
+          Text("After setup is complete, you can close this window and keep using CursorTalk from the menu bar.")
             .foregroundStyle(.secondary)
-          Text("Commercial licenses are available from AXXSHEN Software.")
-            .foregroundStyle(.secondary)
-          HStack(spacing: 12) {
-            Link("Source Code", destination: model.repositoryURL)
-            Link("AGPL Terms", destination: model.agplLicenseURL)
-            Link("Commercial Licensing", destination: model.commercialLicenseURL)
-          }
         }
       }
       .formStyle(.grouped)
@@ -219,6 +201,76 @@ struct NativeRootView: View {
     .frame(maxWidth: .infinity, minHeight: 380)
   }
 
+  private var licensingView: some View {
+    Form {
+      Section("Access") {
+        LabeledContent("Status") {
+          HStack(spacing: 8) {
+            Text(model.licensingTitle)
+            badge(model.accessBadgeTitle, color: model.accessBadgeColor)
+          }
+        }
+        Text(model.licensingDetail)
+          .foregroundStyle(.secondary)
+        if !model.deviceUsageSummary.isEmpty {
+          LabeledContent("Devices") {
+            Text(model.deviceUsageSummary)
+              .foregroundStyle(.secondary)
+          }
+        }
+        if !model.customerEmail.isEmpty {
+          LabeledContent("Email") {
+            Text(model.customerEmail)
+              .foregroundStyle(.secondary)
+          }
+        }
+        if !model.currentLicenseKey.isEmpty {
+          LabeledContent("Current key") {
+            Text(model.currentLicenseKey)
+              .font(.system(.body, design: .monospaced))
+              .foregroundStyle(.secondary)
+          }
+        }
+      }
+
+      Section("License Key") {
+        TextField("Enter license key", text: $model.licenseKeyInput)
+          .textFieldStyle(.roundedBorder)
+        Text(model.licensingStatusSummary)
+          .foregroundStyle(.secondary)
+      }
+
+      Section("Actions") {
+        HStack(spacing: 12) {
+          Button("Buy License") {
+            model.openCheckout()
+          }
+          Button("Activate") {
+            model.activateEnteredLicense()
+          }
+        }
+
+        HStack(spacing: 12) {
+          Button("Refresh Access") {
+            model.refreshAccess()
+          }
+          Button("Manage Billing") {
+            model.openBillingPortal()
+          }
+          .disabled(!model.canManageBilling)
+        }
+
+        Button("Remove This Mac") {
+          model.removeThisMac()
+        }
+        .disabled(!model.canDeactivateThisMac)
+      }
+    }
+    .formStyle(.grouped)
+    .scrollDisabled(false)
+    .frame(maxWidth: .infinity, minHeight: 320)
+  }
+
   private var readinessLabel: some View {
     Label(model.isReadyToDictate ? "Ready" : "Setup Required", systemImage: model.isReadyToDictate ? "checkmark.circle.fill" : "exclamationmark.circle")
       .foregroundStyle(model.isReadyToDictate ? .green : .secondary)
@@ -245,6 +297,16 @@ struct NativeRootView: View {
       RoundedRectangle(cornerRadius: 18, style: .continuous)
         .fill(Color(nsColor: .controlBackgroundColor))
     )
+  }
+
+  private func badge(_ title: String, color: NSColor) -> some View {
+    Text(title)
+      .font(.caption.weight(.semibold))
+      .padding(.horizontal, 10)
+      .padding(.vertical, 4)
+      .background(Color(nsColor: color.withAlphaComponent(0.14)))
+      .foregroundStyle(Color(nsColor: color))
+      .clipShape(Capsule())
   }
 
   private func permissionRow(

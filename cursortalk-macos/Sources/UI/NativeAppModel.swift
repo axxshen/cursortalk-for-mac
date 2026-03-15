@@ -7,6 +7,7 @@ final class NativeAppModel: ObservableObject {
     case home = "Home"
     case shortcut = "Shortcut"
     case permissions = "Permissions"
+    case licensing = "Licensing"
 
     var id: String { rawValue }
 
@@ -15,6 +16,7 @@ final class NativeAppModel: ObservableObject {
       case .home: return "house"
       case .shortcut: return "command"
       case .permissions: return "checkmark.shield"
+      case .licensing: return "key"
       }
     }
   }
@@ -27,17 +29,20 @@ final class NativeAppModel: ObservableObject {
   @Published var permissionsSummary: String = ""
   @Published var homeTitle: String = "Welcome"
   @Published var homeSubtitle: String = ""
-  @Published var accessTitle: String = "Checking access…"
-  @Published var accessDetail: String = ""
+  @Published var licensingTitle: String = "Checking access…"
+  @Published var licensingDetail: String = ""
+  @Published var licenseKeyInput: String = ""
+  @Published var currentLicenseKey: String = ""
+  @Published var customerEmail: String = ""
+  @Published var deviceUsageSummary: String = ""
+  @Published var licensingStatusSummary: String = ""
   @Published var isRecording: Bool = false
   @Published var currentHotkey: HotkeyDefinition
   @Published var isReadyToDictate: Bool = false
+  @Published var canManageBilling: Bool = false
+  @Published var canDeactivateThisMac: Bool = false
   @Published var showsOnboarding: Bool = false
   @Published var onboardingDismissed: Bool = false
-
-  let repositoryURL = URL(string: "https://github.com/axxshen/cursortalk")!
-  let agplLicenseURL = URL(string: "https://www.gnu.org/licenses/agpl-3.0.html")!
-  let commercialLicenseURL = URL(string: "mailto:support@cursortalk.app?subject=CursorTalk%20Commercial%20License")!
 
   var onStateChanged: ((String, Bool) -> Void)?
 
@@ -45,7 +50,7 @@ final class NativeAppModel: ObservableObject {
   private let recorder = AudioCaptureManager()
   private let inserter = TextInserter()
   private let soundFeedback = SoundFeedback()
-  private let accessManager = AccessManager()
+  private let licenseManager = LicenseManager()
   private let recordingTailCaptureDelay: TimeInterval = 0.18
   private var hotkeyManager: HotkeyManager?
   private var permissionRefreshTimer: Timer?
@@ -53,10 +58,17 @@ final class NativeAppModel: ObservableObject {
   private var hasShownFirstLaunchPrompt = false
   private var isFinishingRecording = false
   private let onboardingDefaultsKey = "CursorTalkNativeOnboardingDismissed"
-  private var accessState = AppAccessState(
-    title: "Free beta access",
-    detail: "All core dictation features are currently unlocked for everyone.",
-    canTranscribe: true
+  private var accessState = LicenseAccessState(
+    status: "trial",
+    title: "Checking access…",
+    detail: "",
+    canTranscribe: true,
+    trialDaysRemaining: 0,
+    licenseKey: nil,
+    customerEmail: nil,
+    activationId: nil,
+    maxActivations: nil,
+    activeActivations: nil
   )
 
   init() {
@@ -65,7 +77,7 @@ final class NativeAppModel: ObservableObject {
     shortcutDisplay = hotkey.display
     shortcutHint = "Current shortcut: \(hotkey.display)"
     onboardingDismissed = UserDefaults.standard.bool(forKey: onboardingDefaultsKey)
-    applyAccessState(accessManager.currentState())
+    applyAccessState(licenseManager.currentAccessState())
   }
 
   func configureHotkeyIfNeeded() {
@@ -93,7 +105,9 @@ final class NativeAppModel: ObservableObject {
     refreshStatusLabels()
 
     Task {
-      applyAccessState(await accessManager.refresh(force: false))
+      await licenseManager.synchronizeTrial()
+      let access = await licenseManager.refreshEntitlement(force: false)
+      applyAccessState(access)
       refreshOnboarding()
     }
   }
@@ -168,25 +182,14 @@ final class NativeAppModel: ObservableObject {
   func appDidBecomeActive() {
     refreshStatusLabels()
     Task {
-      applyAccessState(await accessManager.refresh(force: false))
+      let access = await licenseManager.refreshEntitlement(force: false)
+      applyAccessState(access)
       refreshOnboarding()
     }
   }
 
   func openTab(_ tab: Tab) {
     selectedTab = tab
-  }
-
-  var versionDescription: String {
-    let shortVersion =
-      Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
-    let build =
-      Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
-    return "Version \(shortVersion) (\(build))"
-  }
-
-  var aboutSummary: String {
-    "CursorTalk is dual-licensed under AGPL-3.0-or-later for open-source use, with separate commercial licenses available for proprietary use."
   }
 
   func dismissOnboarding() {
@@ -206,11 +209,99 @@ final class NativeAppModel: ObservableObject {
       openAccessibilitySetup()
       return
     }
+    if accessState.status == "expired" {
+      selectedTab = .licensing
+      return
+    }
     dismissOnboarding()
+  }
+
+  func openCheckout() {
+    Task {
+      do {
+        let url = try await licenseManager.createCheckoutURL()
+        NSWorkspace.shared.open(url)
+        setStatus("Checkout opened in your browser.")
+      } catch {
+        showError(error.localizedDescription)
+      }
+    }
+  }
+
+  func activateEnteredLicense() {
+    let trimmed = licenseKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else {
+      setStatus("Enter your license key first.")
+      return
+    }
+
+    Task {
+      do {
+        let access = try await licenseManager.activateLicense(trimmed)
+        applyAccessState(access)
+        setStatus("This Mac is now activated.")
+        refreshOnboarding()
+      } catch {
+        showError(error.localizedDescription)
+      }
+    }
+  }
+
+  func refreshAccess() {
+    Task {
+      let access = await licenseManager.refreshEntitlement(force: true)
+      applyAccessState(access)
+      setStatus("CursorTalk checked your license again.")
+      refreshOnboarding()
+    }
+  }
+
+  func openBillingPortal() {
+    Task {
+      do {
+        let url = try await licenseManager.createCustomerPortalURL()
+        NSWorkspace.shared.open(url)
+      } catch {
+        showError(error.localizedDescription)
+      }
+    }
+  }
+
+  func removeThisMac() {
+    Task {
+      do {
+        let access = try await licenseManager.deactivateCurrentDevice()
+        applyAccessState(access)
+        setStatus("This Mac was removed from the license.")
+        refreshOnboarding()
+      } catch {
+        showError(error.localizedDescription)
+      }
+    }
   }
 
   private func startRecording() {
     guard !isFinishingRecording else { return }
+
+    let access = licenseManager.currentAccessState()
+    applyAccessState(access)
+
+    guard access.canTranscribe else {
+      selectedTab = .licensing
+      showError(access.detail)
+      Task {
+        let refreshed = await licenseManager.refreshEntitlement(force: true)
+        applyAccessState(refreshed)
+      }
+      return
+    }
+
+    if access.status == "licensed" {
+      Task {
+        let refreshed = await licenseManager.refreshEntitlement(force: false)
+        applyAccessState(refreshed)
+      }
+    }
 
     switch microphonePermissionState() {
     case .authorized:
@@ -369,7 +460,7 @@ final class NativeAppModel: ObservableObject {
     isReadyToDictate = accessState.canTranscribe && micState == .authorized && accessibilityGranted
     permissionsSummary = isReadyToDictate
       ? "Setup complete. CursorTalk is ready from any app."
-      : "Grant both permissions once so CursorTalk can listen and insert text."
+      : "Grant both permissions and make sure your trial or license is active."
 
     shortcutDisplay = currentHotkey.display
     if !shortcutHint.contains("Press the shortcut") {
@@ -400,10 +491,35 @@ final class NativeAppModel: ObservableObject {
     }
   }
 
-  private func applyAccessState(_ access: AppAccessState) {
+  private func applyAccessState(_ access: LicenseAccessState) {
     accessState = access
-    accessTitle = access.title
-    accessDetail = access.detail
+    licensingTitle = access.title
+    licensingDetail = access.detail
+    currentLicenseKey = access.licenseKey ?? ""
+    if licenseKeyInput.isEmpty, let accessKey = access.licenseKey {
+      licenseKeyInput = accessKey
+    }
+    customerEmail = access.customerEmail ?? ""
+    canManageBilling = (access.customerEmail?.isEmpty == false) || access.status == "licensed"
+    canDeactivateThisMac = access.licenseKey != nil && access.canTranscribe
+
+    if let active = access.activeActivations, let max = access.maxActivations {
+      deviceUsageSummary = "\(active)/\(max) Macs in use"
+    } else {
+      deviceUsageSummary = ""
+    }
+
+    switch access.status {
+    case "licensed":
+      licensingStatusSummary = "CursorTalk is unlocked on this Mac."
+    case "trial":
+      licensingStatusSummary = access.detail
+    case "expired":
+      licensingStatusSummary = "Buy a license or paste an existing key to continue."
+    default:
+      licensingStatusSummary = access.detail
+    }
+
     refreshStatusLabels()
   }
 
@@ -419,7 +535,34 @@ final class NativeAppModel: ObservableObject {
     [
       ("Microphone access", isMicrophoneGranted),
       ("Accessibility access", isAccessibilityGranted),
+      ("Access unlocked", accessState.canTranscribe),
     ]
+  }
+
+  var accessBadgeTitle: String {
+    switch accessState.status {
+    case "licensed":
+      return "Licensed"
+    case "trial":
+      return "Trial"
+    case "expired":
+      return "Expired"
+    default:
+      return "Ready"
+    }
+  }
+
+  var accessBadgeColor: NSColor {
+    switch accessState.status {
+    case "licensed":
+      return .systemGreen
+    case "trial":
+      return .systemBlue
+    case "expired":
+      return .systemOrange
+    default:
+      return .secondaryLabelColor
+    }
   }
 
   private func setStatus(_ value: String) {
@@ -438,6 +581,6 @@ final class NativeAppModel: ObservableObject {
       return
     }
 
-    showsOnboarding = !isReadyToDictate
+    showsOnboarding = !isReadyToDictate || accessState.status == "expired"
   }
 }
