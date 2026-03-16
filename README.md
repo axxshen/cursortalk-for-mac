@@ -1,1 +1,1 @@
-# cursortalk-for-mac
+# CursorTalk Release
