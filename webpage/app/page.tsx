@@ -19,8 +19,7 @@ export default function Home() {
         <span className="eyebrow">CursorTalk for macOS</span>
         <h1>Talk once. Type anywhere.</h1>
         <p className="hero-text">
-          A native menu bar dictation app that runs on-device and inserts text
-          into the app you are already using.
+          Elevate your voice—5x beyond Apple Dictation, 10x your typing speed.
         </p>
         <div className="hero-actions">
           <a
