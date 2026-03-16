@@ -37,8 +37,17 @@ declare global {
 const paddleClientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? "";
 const licensingApiBaseUrl =
   process.env.NEXT_PUBLIC_LICENSING_API_BASE_URL ?? "";
-const paddleEnvironment =
-  process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT ?? "sandbox";
+
+function resolvePaddleEnvironment(token: string) {
+  const configured = process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT?.trim();
+  if (configured) {
+    return configured;
+  }
+
+  return token.startsWith("test_") ? "sandbox" : "production";
+}
+
+const paddleEnvironment = resolvePaddleEnvironment(paddleClientToken);
 
 function loadPaddleJs() {
   if (typeof window === "undefined") {

@@ -7,19 +7,20 @@ export function SiteFooter() {
       <div>
         <p className="footer-brand">CursorTalk for macOS</p>
         <p className="footer-copy">
-          Native menu bar dictation • 100% offline • SenseVoice on-device
+          Native menu bar dictation • 100% offline • On-device transcription
         </p>
         <p className="footer-copy">
-          Operated by {siteConfig.publicBusinessName} • Legal name:{" "}
-          {siteConfig.businessName} •{" "}
+          Built by{" "}
           <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer">
-            GitHub
+            {siteConfig.creatorHandle}
           </a>
         </p>
       </div>
       <nav className="footer-links" aria-label="Footer">
+        <a href={siteConfig.downloadUrl} target="_blank" rel="noreferrer">
+          Download
+        </a>
         <Link href="/pricing">Pricing</Link>
-        <Link href="/checkout">Checkout</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/refunds">Refunds</Link>

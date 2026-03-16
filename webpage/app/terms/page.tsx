@@ -9,15 +9,13 @@ export default function TermsPage() {
       eyebrow="Terms of service"
       title="Terms for using CursorTalk"
       summary="These terms govern use of the CursorTalk website, native macOS app, trial, checkout flow, and one-time license."
-      updatedLabel="Last updated: March 11, 2026"
+      updatedLabel="Last updated: March 15, 2026"
     >
       <section className="legal-section">
         <h2>1. Operator information</h2>
         <p>
-          CursorTalk is the trading name used for this product. It is operated
-          under the public business name {siteConfig.publicBusinessName}. The
-          legal business name operating CursorTalk is {siteConfig.businessName}.
-          Public development information is available on{" "}
+          CursorTalk is built and operated by {siteConfig.creatorHandle}. Public
+          development information is available on{" "}
           <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer">
             GitHub
           </a>.
@@ -106,8 +104,7 @@ export default function TermsPage() {
       <section className="legal-section">
         <h2>10. Contact</h2>
         <p>
-          For legal notices, billing questions, or support requests regarding
-          {siteConfig.businessName}, contact{" "}
+          For legal notices, billing questions, or support requests, contact{" "}
           <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>.
         </p>
       </section>

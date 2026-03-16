@@ -5,48 +5,68 @@ export default function RefundsPage() {
   return (
     <LegalPage
       eyebrow="Refund policy"
-      title="Refunds for CursorTalk licenses"
-      summary="CursorTalk is sold as a one-time license through Paddle as merchant of record. This page describes the refund window and how refunded purchases affect access."
-      updatedLabel="Last updated: March 11, 2026"
+      title="Refund Policy"
+      summary="CursorTalk is offered with a 7-day free trial and a 14-day refund window after purchase."
+      updatedLabel="Last updated: March 15, 2026"
     >
       <section className="legal-section">
-        <h2>1. Refund window</h2>
+        <h2>1. Standard refund window</h2>
         <p>
-          Customers who purchase CursorTalk through Paddle may request a refund
-          within {siteConfig.refundWindowDays} days of the transaction date.
-          Paddle processes payments as merchant of record and refund handling is
-          aligned with Paddle&apos;s refund policy and applicable consumer rights.
+          We offer a 14-day money-back guarantee for first-time purchases of
+          CursorTalk licenses.
         </p>
       </section>
 
       <section className="legal-section">
-        <h2>2. How to request a refund</h2>
+        <h2>2. Trial before purchase</h2>
         <p>
-          To request a refund, contact{" "}
-          <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>{" "}
-          with your Paddle receipt email or transaction reference, or use the
-          support/contact options available through Paddle.
+          Before purchasing, you can try CursorTalk free for 7 days.
         </p>
       </section>
 
       <section className="legal-section">
-        <h2>3. Effect of a refund</h2>
+        <h2>3. How to request a refund</h2>
         <p>
-          If a refund is granted, the related license key, activation, or
-          entitlement may be deactivated and access to paid features may stop.
+          If you purchase a license and are not satisfied, you may request a
+          refund within 14 days of purchase by contacting{" "}
+          <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>.
         </p>
       </section>
 
       <section className="legal-section">
-        <h2>4. Business information</h2>
+        <h2>4. Additional refund cases</h2>
         <p>
-          CursorTalk is operated under the public business name{" "}
-          {siteConfig.publicBusinessName}. The legal business name for this
-          product is {siteConfig.businessName}. Public development information
-          is available on{" "}
-          <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer">
-            GitHub
-          </a>.
+          Refunds may also be provided for duplicate purchases, accidental
+          duplicate charges, activation failures, or material technical issues
+          that we are unable to resolve.
+        </p>
+      </section>
+
+      <section className="legal-section">
+        <h2>5. After 14 days</h2>
+        <p>
+          After 14 days, refunds are generally not provided, except where
+          required by applicable law.
+        </p>
+      </section>
+
+      <section className="legal-section">
+        <h2>6. Effect of a refund</h2>
+        <p>
+          If a refund is issued, the associated license key may be revoked and
+          access to paid features may be removed.
+        </p>
+      </section>
+
+      <section className="legal-section">
+        <h2>7. Consumer rights and Paddle support</h2>
+        <p>
+          Nothing in this policy limits any mandatory consumer rights that apply
+          in your jurisdiction. Buyers may also contact Paddle order support via{" "}
+          <a href="https://paddle.net" target="_blank" rel="noreferrer">
+            paddle.net
+          </a>{" "}
+          for transaction-related assistance.
         </p>
       </section>
     </LegalPage>

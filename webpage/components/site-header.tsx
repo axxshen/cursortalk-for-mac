@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { siteConfig } from "@/lib/site-config";
+
 export function SiteHeader() {
   return (
     <header className="site-header">
@@ -16,15 +18,14 @@ export function SiteHeader() {
         <strong>CursorTalk</strong>
       </Link>
       <div className="header-actions">
-        <Link className="header-link" href="/pricing">
-          Pricing
-        </Link>
-        <Link className="header-link" href="/terms">
-          Terms
-        </Link>
-        <Link className="header-cta" href="/checkout">
-          Checkout
-        </Link>
+        <a
+          className="header-cta"
+          href={siteConfig.downloadUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Download
+        </a>
       </div>
     </header>
   );

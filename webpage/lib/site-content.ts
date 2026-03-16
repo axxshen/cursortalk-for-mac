@@ -9,19 +9,19 @@ export const specs = [
 
 export const features = [
   {
-    kicker: "Native Menu Bar App",
-    title: "Always ready, never in the way.",
-    body: "CursorTalk lives in the menu bar, stays lightweight, and starts listening from anywhere with a single shortcut. No browser tabs, no floating recorder, no cloud dashboard.",
+    kicker: "Menu bar app",
+    title: "Always one shortcut away.",
+    body: "Start dictation from anywhere on your Mac without changing apps.",
   },
   {
-    kicker: "Global Shortcut",
-    title: "Press once to talk. Press again to insert.",
-    body: "Set one shortcut, speak naturally, and CursorTalk inserts the final text into the focused app. It is built for the real workflow: code editors, notes, email, docs, chat, and anywhere else you type.",
+    kicker: "Direct insertion",
+    title: "Talk, stop, and keep typing.",
+    body: "CursorTalk inserts the final text into the field you are already using.",
   },
   {
-    kicker: "Absolute Privacy",
-    title: "Your voice never leaves your Mac.",
-    body: "CursorTalk runs a local SenseVoice model through sherpa-onnx. Audio is processed on-device, so sensitive writing, meetings, code comments, and personal notes stay private.",
+    kicker: "On-device",
+    title: "Private by default.",
+    body: "Audio stays on your Mac. No cloud transcription, no browser tab.",
   },
 ];
 
@@ -38,17 +38,17 @@ export const workflow = [
   {
     step: "01",
     title: "Grant permissions once",
-    body: "Allow Microphone and Accessibility so CursorTalk can listen and type into other apps.",
+    body: "Allow Microphone and Accessibility.",
   },
   {
     step: "02",
     title: "Use one shortcut anywhere",
-    body: "Trigger dictation globally from your editor, browser, notes app, or chat window.",
+    body: "Start speaking from your editor, notes app, or chat window.",
   },
   {
     step: "03",
     title: "Stop and insert",
-    body: "Press the same shortcut again and CursorTalk inserts the finished text into the focused field.",
+    body: "Stop recording and CursorTalk inserts the text.",
   },
 ];
 

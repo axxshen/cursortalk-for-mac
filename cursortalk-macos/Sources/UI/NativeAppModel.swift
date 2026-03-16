@@ -163,6 +163,13 @@ final class NativeAppModel: ObservableObject {
         }
       }
     case .denied:
+      let response = showSetupAlert(
+        title: "Microphone Access Was Previously Denied",
+        message: "macOS only shows the microphone Allow/Don’t Allow prompt once for this app. To enable it now, open System Settings > Privacy & Security > Microphone and turn on CursorTalk.",
+        primaryButton: "Open Settings",
+        secondaryButton: "Cancel"
+      )
+      guard response == .alertFirstButtonReturn else { return }
       openPrivacySettings(anchor: "Privacy_Microphone")
       setStatus("Microphone Settings opened.")
     case .restricted:
@@ -310,8 +317,8 @@ final class NativeAppModel: ObservableObject {
       requestMicrophone()
       return
     case .denied:
-      openPrivacySettings(anchor: "Privacy_Microphone")
-      showError("Turn on microphone access in System Settings before dictating.")
+      selectedTab = .permissions
+      requestMicrophone()
       return
     case .restricted:
       showError("This Mac is restricting microphone access.")

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SectionTitle } from "@/components/section-title";
@@ -10,6 +8,7 @@ import {
   supportedLanguages,
   workflow,
 } from "@/lib/site-content";
+import { siteConfig } from "@/lib/site-config";
 
 export default function Home() {
   return (
@@ -20,20 +19,21 @@ export default function Home() {
         <span className="eyebrow">CursorTalk for macOS</span>
         <h1>Talk once. Type anywhere.</h1>
         <p className="hero-text">
-          A native menu bar dictation app for Mac that runs fully on-device,
-          starts with one global shortcut, and inserts text exactly where you
-          are working.
+          A native menu bar dictation app that runs on-device and inserts text
+          into the app you are already using.
         </p>
         <div className="hero-actions">
-          <Link className="primary-button" href="/pricing">
-            View Pricing
-          </Link>
-          <Link className="secondary-button" href="/checkout">
-            Secure Checkout
-          </Link>
+          <a
+            className="primary-button"
+            href={siteConfig.downloadUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Download for macOS
+          </a>
         </div>
         <a className="hero-link" href="#overview">
-          Learn more
+          See details
         </a>
         <div className="hero-stage">
           <div className="device-frame">
@@ -64,9 +64,9 @@ export default function Home() {
 
       <section className="content-section" id="overview">
         <SectionTitle
-          eyebrow="Fully local"
-          title="Built for writing directly into the apps you already use."
-          description="CursorTalk is not a transcription website. It is a native macOS dictation utility that stays in the menu bar, listens locally, and pastes finished text into the current app when you stop recording."
+          eyebrow="What it is"
+          title="A fast local dictation tool for Mac."
+          description="CursorTalk stays in the menu bar, listens locally, and inserts finished text where your cursor already is."
         />
       </section>
 
@@ -83,51 +83,10 @@ export default function Home() {
       </section>
 
       <section className="content-section">
-        <div className="language-panel">
-          <div className="language-copy">
-            <span className="eyebrow">Supported languages</span>
-            <h2>Powered by the multilingual SenseVoice model.</h2>
-            <p>
-              The current local model supports automatic language detection and
-              direct dictation in the languages below.
-            </p>
-          </div>
-          <div className="language-chips">
-            {supportedLanguages.map((language) => (
-              <span className="language-chip" key={language}>
-                {language}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="content-section">
-        <div className="showcase-panel">
-          <div className="showcase-copy">
-            <span className="eyebrow">Made for Mac</span>
-            <h2>Native feel. Minimal surface area.</h2>
-            <p>
-              CursorTalk is designed around the real use case: you are already
-              inside another app, so the product should stay small, clear, and
-              out of your way until you need to speak.
-            </p>
-          </div>
-          <div className="showcase-card">
-            <span>What it actually does</span>
-            <strong>
-              Toggle dictation globally, process speech locally, and insert the
-              result into the focused app.
-            </strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="content-section">
         <SectionTitle
-          eyebrow="Simple workflow"
-          title="Three steps, then it stays out of the way."
-          description="CursorTalk should feel like infrastructure: set it up once, then use the shortcut from anywhere on your Mac."
+          eyebrow="How it works"
+          title="Three steps."
+          description="Set it up once, then use it anywhere."
         />
         <div className="workflow-grid">
           {workflow.map((item) => (
@@ -141,42 +100,53 @@ export default function Home() {
       </section>
 
       <section className="content-section">
-        <SectionTitle
-          eyebrow="Requirements"
-          title="What you need to run CursorTalk"
-          description="The app is local-first, but it still needs the normal macOS permissions required to listen and type."
-        />
-        <div className="requirements-grid">
-          {requirements.map((item) => (
-            <div className="requirement-card" key={item}>
-              {item}
+        <div className="language-panel">
+          <div className="language-copy">
+            <span className="eyebrow">Quick facts</span>
+            <h2>Simple requirements. Useful languages.</h2>
+            <p>
+              Works on modern Macs and supports multilingual dictation with
+              automatic language detection.
+            </p>
+            <div className="requirements-grid">
+              {requirements.map((item) => (
+                <div className="requirement-card" key={item}>
+                  {item}
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+          <div className="language-chips">
+            {supportedLanguages.map((language) => (
+              <span className="language-chip" key={language}>
+                {language}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="download-section" id="pricing">
+      <section className="download-section" id="download">
         <div className="download-card">
-          <span className="download-badge">Direct sale</span>
-          <h3>One-time license. Local AI. No subscription required.</h3>
+          <span className="download-badge">Download</span>
+          <h3>Download the app and try it.</h3>
           <p>
-            CursorTalk currently ships with a free trial and a one-time license
-            flow. Buy once, activate this Mac, and keep dictation local.
+            {siteConfig.trialDays}-day trial, one-time license, and a direct
+            DMG download.
           </p>
           <div className="download-actions">
-            <Link className="primary-button full-width" href="/pricing">
-              Review Pricing
-            </Link>
-            <Link className="secondary-button full-width" href="/checkout">
-              Open Secure Checkout
-            </Link>
+            <a
+              className="primary-button full-width"
+              href={siteConfig.downloadUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Download CursorTalk.dmg
+            </a>
           </div>
+          <br/>
           <p className="download-meta">
-            Single-Mac license • Local model • Trial available
-          </p>
-          <p className="download-legal">
-            Terms, privacy, and refund details are published for purchase
-            review.
+            Single-Mac license • Local model • Trial included
           </p>
         </div>
       </section>
